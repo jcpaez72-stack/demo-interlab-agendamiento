@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#075E54">
+<title>InterNOVA · Agendamiento · Integración Agenda Pro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{
+  --g1:#064E47;--g2:#075E54;--g3:#128C7E;
+  --wa:#25D366;--wam:#DCF8C6;
+  --chat:#E5DDD5;--f:'Plus Jakarta Sans',sans-serif;--m:'JetBrains Mono',monospace;
+  --waflow:#008069;--wabtn:#00A884;--wabg:#F0F2F5;--watxt:#111B21;--wasub:#667781;
+  --apblue:#5B6FED;--apblue-d:#3B4FCE;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0a0a0a;font-family:var(--f)}
+
+#intro{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#021a17,#053d36 45%,#064E47);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;transition:opacity .5s;overflow-y:auto}
+#intro.hide{opacity:0;pointer-events:none}
+.il{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#075E54,#25D366);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:14px;box-shadow:0 0 0 1px rgba(37,211,102,.25),0 8px 40px rgba(37,211,102,.25)}
+.ibr{color:rgba(255,255,255,.4);font-size:10px;letter-spacing:5px;text-transform:uppercase;margin-bottom:6px;font-weight:700}
+.itr{color:#fff;font-size:24px;font-weight:800;letter-spacing:-1px;text-align:center;margin-bottom:4px}
+.isu{color:rgba(255,255,255,.5);font-size:11px;text-align:center;margin-bottom:18px;line-height:1.5;max-width:380px}
+.altpicker{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px;margin-bottom:18px}
+.altcard{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;cursor:pointer;transition:all .15s;text-align:left}
+.altcard:hover{background:rgba(37,211,102,.1);border-color:rgba(37,211,102,.4)}
+.altcard:active{transform:scale(.98)}
+.altlbl{font-size:9px;color:var(--wa);font-weight:800;letter-spacing:1px;margin-bottom:4px}
+.alttit{font-size:14px;color:#fff;font-weight:700;margin-bottom:3px}
+.altdesc{font-size:10.5px;color:rgba(255,255,255,.5);line-height:1.4}
+.icr{margin-top:10px;text-align:center}
+.icr-n{color:rgba(255,255,255,.65);font-size:11px;font-weight:700}
+.icr-r{color:rgba(255,255,255,.3);font-size:9px;margin-top:2px}
+.icr-t{color:var(--wa);font-size:9px;font-weight:700;margin-top:2px;letter-spacing:.5px}
+
+#main{display:none;flex-direction:column}
+#main.show{display:flex}
+.topbar{background:var(--g2);flex-shrink:0}
+.tb1{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.tbback{background:rgba(255,255,255,.1);border:none;color:#fff;font-size:16px;width:28px;height:28px;border-radius:50%;cursor:pointer}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#128C7E,#25D366);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.tbn{color:#fff;font-size:13px;font-weight:700}
+.tbs{color:rgba(255,255,255,.55);font-size:9px;margin-top:1px}
+.tbbg{margin-left:auto;background:rgba(37,211,102,.2);border:1px solid rgba(37,211,102,.35);border-radius:6px;padding:3px 8px;color:#4ADE80;font-size:8px;font-weight:800;letter-spacing:.5px;flex-shrink:0}
+.ctx{background:rgba(0,0,0,.22);padding:4px 12px;display:flex;align-items:center;gap:5px}
+.ctxd{width:5px;height:5px;border-radius:50%;background:#4ADE80;animation:pu 2s infinite;flex-shrink:0}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.2}}
+.ctxl{font-size:8px;color:rgba(255,255,255,.3);font-weight:700;letter-spacing:.5px}
+.ctxv{font-size:9px;color:#4ADE80;font-weight:700;margin-left:auto;max-width:75%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--m)}
+
+.chat{flex:1;min-height:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:5px;background:var(--chat);-webkit-overflow-scrolling:touch}
+.dp{align-self:center;background:rgba(0,0,0,.1);border-radius:10px;padding:3px 12px;font-size:10px;color:#777}
+.sm{align-self:center;background:rgba(7,94,84,.09);border:1px solid rgba(7,94,84,.16);border-radius:10px;padding:5px 12px;font-size:10px;color:var(--g2);font-weight:600;text-align:center;max-width:95%;line-height:1.5}
+.b{max-width:86%;border-radius:13px;padding:9px 12px;font-size:13px;line-height:1.6;word-break:break-word}
+.b.bot{background:#fff;align-self:flex-start;border-top-left-radius:3px;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.b.usr{background:var(--wam);align-self:flex-end;border-top-right-radius:3px;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bt{font-size:9px;color:#aaa;margin-top:4px;text-align:right}
+.b.bot .bt{text-align:left}
+.lvl{display:inline-flex;align-items:center;gap:3px;font-size:8px;font-weight:700;padding:2px 6px;border-radius:5px;margin-top:5px;border:.5px solid;font-family:var(--m);letter-spacing:.3px}
+.nlu{background:#EDE9FE;color:#6D28D9;border-color:#6D28D9}
+.api{background:#D1FAE5;color:#065F46;border-color:#065F46}
+.ap{background:#E0E7FF;color:#3730A3;border-color:#3730A3}
+.flw{background:#DBEAFE;color:#1E40AF;border-color:#1E40AF}
+
+.cta-action-btn{align-self:flex-start;background:var(--wa);color:#fff;border:none;border-radius:22px;padding:13px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--f);box-shadow:0 3px 12px rgba(37,211,102,.4);margin-top:2px;margin-bottom:4px;max-width:88%;display:inline-flex;align-items:center;gap:6px;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+.cta-action-btn:active{transform:scale(.96);background:#1FBD5C}
+.cta-action-btn.ap{background:linear-gradient(135deg,var(--apblue),var(--apblue-d));box-shadow:0 3px 12px rgba(91,111,237,.4)}
+.cta-action-btn.ap:active{background:var(--apblue-d)}
+
+/* Resumen Flow */
+.flowmsg{background:var(--wam);align-self:flex-end;border-radius:13px;border-top-right-radius:3px;max-width:90%;box-shadow:0 1px 3px rgba(0,0,0,.1);overflow:hidden}
+.flowmsg-h{background:rgba(0,0,0,.04);padding:8px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(0,0,0,.06)}
+.flowmsg-h-ico{width:24px;height:24px;border-radius:50%;background:var(--g2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.flowmsg-h-tit{font-size:11px;font-weight:700;color:#222;flex:1}
+.flowmsg-h-sub{font-size:9px;color:#666;margin-top:1px}
+.flowmsg-b{padding:8px 12px}
+.flowmsg-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:3px 0;font-size:11.5px}
+.flowmsg-row-k{color:#5a5a5a;flex-shrink:0}
+.flowmsg-row-v{color:#111;font-weight:600;text-align:right}
+.flowmsg-bt{font-size:9px;color:#666;padding:0 12px 6px;text-align:right}
+
+/* Card confirmación cita */
+.citaconf{align-self:flex-start;max-width:93%;background:#fff;border-radius:13px;border-top-left-radius:3px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.citaconf-h{background:linear-gradient(135deg,#10B981,#059669);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.citaconf-h-ico{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.citaconf-h-t{color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px}
+.citaconf-h-s{color:rgba(255,255,255,.85);font-size:9.5px;margin-top:1px}
+.citaconf-b{padding:12px 14px}
+.citaconf-r{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px solid #F5F5F5;gap:8px}
+.citaconf-r:last-child{border:none}
+.citaconf-k{font-size:10px;color:#888;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.citaconf-v{font-size:12px;color:#111;font-weight:600;text-align:right}
+.citaconf-code{background:var(--g2);color:#fff;border-radius:6px;padding:7px 12px;margin-top:8px;font-family:var(--m);font-size:11px;font-weight:700;text-align:center;letter-spacing:1px}
+.citaconf-rem{margin-top:10px;background:#EFF6FF;border-radius:7px;padding:9px 11px;font-size:10.5px;color:#1E40AF;line-height:1.55}
+.citaconf-rem-t{font-weight:700;color:#1E3A8A;font-size:10.5px;margin-bottom:4px;letter-spacing:.3px;text-transform:uppercase}
+
+/* PANEL ASESOR */
+.apanel{align-self:flex-start;max-width:93%;background:linear-gradient(135deg,#1E1B4B,#2D2A6E);border-radius:13px;border-top-left-radius:3px;padding:0;box-shadow:0 2px 12px rgba(0,0,0,.25);overflow:hidden}
+.aphdr{background:rgba(0,0,0,.25);padding:9px 14px;display:flex;align-items:center;gap:8px}
+.aphdr-ico{width:24px;height:24px;border-radius:50%;background:#A5B4FC;color:#1E1B4B;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-weight:800}
+.aphdr-t{color:#A5B4FC;font-size:10px;font-weight:800;letter-spacing:.5px}
+.aphdr-s{color:rgba(255,255,255,.4);font-size:9px;margin-top:1px}
+.apbody{padding:11px 14px}
+.aps{font-size:9px;color:#A5B4FC;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-top:8px;margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid rgba(165,180,252,.2)}
+.aps:first-child{margin-top:0}
+.apr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;gap:8px}
+.apk{color:rgba(255,255,255,.4);font-size:10px;flex-shrink:0}
+.apv{color:#fff;font-size:10px;font-weight:600;text-align:right;line-height:1.4}
+.apnote{color:rgba(255,255,255,.4);font-size:9px;margin-top:10px;border-top:1px solid rgba(255,255,255,.08);padding-top:7px;font-style:italic;line-height:1.5}
+.apnote strong{color:#A5B4FC}
+
+/* PANEL AGENDA PRO (vista interna) */
+.appanel{align-self:flex-start;max-width:95%;background:#fff;border:2px solid var(--apblue);border-radius:13px;border-top-left-radius:3px;overflow:hidden;box-shadow:0 4px 18px rgba(91,111,237,.2)}
+.app-hdr{background:linear-gradient(135deg,var(--apblue),var(--apblue-d));padding:11px 14px;display:flex;align-items:center;gap:10px}
+.app-hdr-ico{width:30px;height:30px;border-radius:7px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;color:#fff;font-weight:800}
+.app-hdr-t{color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px}
+.app-hdr-s{color:rgba(255,255,255,.75);font-size:9px;margin-top:1px}
+.app-hdr-lv{margin-left:auto;background:rgba(255,255,255,.2);padding:3px 7px;border-radius:5px;font-size:8px;font-weight:800;color:#fff;letter-spacing:.5px;display:flex;align-items:center;gap:3px}
+.app-hdr-lv::before{content:'';width:5px;height:5px;border-radius:50%;background:#4ADE80;animation:pu 1.5s infinite}
+.app-tabs{display:flex;background:#F8FAFC;border-bottom:1px solid #E2E8F0;padding:0 10px}
+.app-tab{padding:8px 11px;font-size:10px;font-weight:700;color:#94A3B8;cursor:pointer;border-bottom:2px solid transparent;letter-spacing:.3px}
+.app-tab.on{color:var(--apblue);border-bottom-color:var(--apblue)}
+.app-body{padding:11px 14px}
+.app-date{font-size:11px;font-weight:800;color:#1E1B4B;letter-spacing:.3px;margin-bottom:8px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.app-date::before{content:'📅';font-size:11px}
+.app-prest{font-size:10px;color:#64748B;margin-bottom:9px;padding:6px 9px;background:#F1F5F9;border-radius:6px;display:flex;align-items:center;gap:6px}
+.app-prest::before{content:'👤';font-size:11px}
+.app-slot{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #F1F5F9}
+.app-slot:last-child{border:none}
+.app-slot-time{font-size:10.5px;color:#64748B;font-weight:700;font-family:var(--m);width:54px;flex-shrink:0;padding-top:2px}
+.app-slot-card{flex:1;background:#F8FAFC;border-radius:6px;padding:6px 9px;font-size:10.5px;color:#475569;border-left:3px solid #CBD5E1}
+.app-slot-card.taken{background:#FEF3C7;color:#92400E;border-left-color:#F59E0B}
+.app-slot-card.new{background:linear-gradient(135deg,#D1FAE5,#A7F3D0);color:#065F46;border-left-color:#10B981;animation:newSlot 1.2s ease-out;position:relative}
+.app-slot-card.new::after{content:'NUEVA';position:absolute;top:5px;right:6px;background:#10B981;color:#fff;font-size:7px;font-weight:800;padding:2px 5px;border-radius:3px;letter-spacing:.5px;font-family:var(--f)}
+.app-slot-card.empty{background:transparent;color:#CBD5E1;border-left-color:#E2E8F0;font-style:italic}
+@keyframes newSlot{0%{background:#10B981;color:#fff;transform:scale(1.02)}100%{background:linear-gradient(135deg,#D1FAE5,#A7F3D0);color:#065F46;transform:scale(1)}}
+.app-slot-pat{font-weight:700;color:#0F172A;font-size:10.5px;margin-bottom:1px}
+.app-slot-card.new .app-slot-pat{color:#064E3B}
+.app-slot-card.taken .app-slot-pat{color:#78350F}
+.app-slot-srv{font-size:9.5px;color:#64748B}
+.app-slot-card.new .app-slot-srv{color:#047857}
+.app-slot-card.taken .app-slot-srv{color:#92400E}
+.app-slot-tag{display:inline-block;background:#10B981;color:#fff;font-size:7.5px;font-weight:800;padding:1px 5px;border-radius:3px;margin-top:3px;letter-spacing:.4px}
+.app-foot{background:#F8FAFC;padding:9px 14px;border-top:1px solid #E2E8F0;font-size:9.5px;color:#64748B;display:flex;align-items:center;gap:6px}
+.app-foot::before{content:'⚡';font-size:11px}
+.app-foot strong{color:#3730A3;font-weight:800}
+
+/* WHATSAPP FLOW */
+.flowmodal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:#fff;display:none}
+.flowmodal.show{display:flex;flex-direction:column}
+body.flow-open #main{pointer-events:none;touch-action:none}
+.flowsheet{flex:1;min-height:0;display:flex;flex-direction:column;animation:slideUp .3s;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--watxt);background:#fff}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.flowhead{background:var(--wabg);padding:14px 14px 11px;display:flex;align-items:center;gap:8px;flex-shrink:0;border-bottom:1px solid #E9EDEF}
+.flowclose{background:transparent;border:none;color:var(--watxt);width:30px;height:30px;font-size:22px;cursor:pointer;font-weight:300}
+.flowtitlewrap{flex:1}
+.flowtitle{font-size:14px;font-weight:600;color:var(--watxt);line-height:1.2}
+.flowsub{color:var(--wasub);font-size:10px;margin-top:2px;display:flex;align-items:center;gap:4px}
+.flowprog{display:flex;gap:3px;padding:8px 14px;background:#fff;flex-shrink:0}
+.flowprog-bar{flex:1;height:3px;background:#E9EDEF;border-radius:2px;overflow:hidden}
+.flowprog-bar.on{background:var(--wabtn)}
+.flowprog-bar.done{background:var(--wabtn)}
+.flowbody{flex:1;overflow-y:auto;padding:18px 18px 12px;background:#fff;-webkit-overflow-scrolling:touch}
+.flowscreentit{font-size:18px;font-weight:600;color:var(--watxt);margin-bottom:6px;line-height:1.25}
+.flowscreendesc{font-size:13px;color:var(--wasub);margin-bottom:18px;line-height:1.5}
+.flowfield{margin-bottom:16px}
+.flowlbl{font-size:13px;font-weight:600;color:var(--watxt);margin-bottom:6px;display:flex;align-items:center;gap:3px}
+.flowlbl .req{color:#dc2626}
+.flowinp{width:100%;border:1px solid #D1D7DB;border-radius:8px;padding:11px 13px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;background:#fff;color:var(--watxt)}
+.flowinp:focus{border-color:var(--wabtn);border-width:1.5px;padding:10.5px 12.5px}
+
+/* Radios servicio */
+.flowradios{display:flex;flex-direction:column;gap:10px}
+.flowradio{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #D1D7DB;border-radius:10px;padding:13px;cursor:pointer;transition:all .15s}
+.flowradio.on{border-color:var(--wabtn);border-width:1.5px;background:#F0FAF4;padding:12.5px}
+.flowradio-dot{width:20px;height:20px;border-radius:50%;border:2px solid #C0C5C8;flex-shrink:0;position:relative;transition:all .15s}
+.flowradio.on .flowradio-dot{border-color:var(--wabtn)}
+.flowradio.on .flowradio-dot::after{content:'';position:absolute;inset:3px;background:var(--wabtn);border-radius:50%}
+.flowradio-info{flex:1;min-width:0}
+.flowradio-tit{font-size:13.5px;font-weight:600;color:var(--watxt);line-height:1.3}
+.flowradio-sub{font-size:11px;color:var(--wasub);margin-top:2px;line-height:1.4}
+.flowradio-icon{font-size:22px;flex-shrink:0}
+
+/* Grid ciudades */
+.citygrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.citycard{background:#fff;border:1px solid #D1D7DB;border-radius:10px;padding:12px 8px;cursor:pointer;text-align:center;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:5px}
+.citycard.on{border-color:var(--wabtn);border-width:1.5px;background:#F0FAF4;padding:11.5px 7.5px}
+.citycard-icon{font-size:22px}
+.citycard-name{font-size:11.5px;font-weight:600;color:var(--watxt)}
+
+/* CALENDARIO ──────────────────────────────────────────── */
+.calwrap{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:11px;margin-bottom:14px}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.cal-month{font-size:13px;font-weight:700;color:var(--watxt)}
+.cal-nav{display:flex;gap:5px}
+.cal-nav-btn{width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid #D1D7DB;color:#64748B;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cal-nav-btn:disabled{opacity:.3;cursor:default}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:5px}
+.cal-dow-d{text-align:center;font-size:9px;color:#94A3B8;font-weight:700;text-transform:uppercase;padding:4px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-day{aspect-ratio:1;background:#fff;border:1px solid #E2E8F0;border-radius:6px;font-size:11px;color:#475569;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:600;position:relative;transition:all .15s}
+.cal-day.empty{background:transparent;border:none;cursor:default}
+.cal-day.full{background:#FEE2E2;border-color:#FCA5A5;color:#B91C1C;cursor:not-allowed}
+.cal-day.full::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;background:#DC2626;border-radius:50%}
+.cal-day.avail{background:#fff;border-color:#A7F3D0;color:#065F46}
+.cal-day.avail::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;background:#10B981;border-radius:50%}
+.cal-day.on{background:linear-gradient(135deg,var(--wabtn),#059669);border-color:var(--wabtn);color:#fff;font-weight:800;transform:scale(1.05);box-shadow:0 3px 8px rgba(16,185,129,.3)}
+.cal-day.on::after{display:none}
+.cal-day.past{background:#F8FAFC;color:#CBD5E1;cursor:not-allowed}
+.cal-legend{display:flex;justify-content:center;gap:13px;margin-top:9px;padding-top:8px;border-top:1px solid #E2E8F0;font-size:9.5px;color:#64748B}
+.cal-legend-i{display:flex;align-items:center;gap:4px}
+.cal-legend-dot{width:7px;height:7px;border-radius:50%}
+.cal-legend-dot.av{background:#10B981}
+.cal-legend-dot.fu{background:#DC2626}
+
+/* SLOTS HORARIOS */
+.slotswrap{margin-top:14px}
+.slots-h{font-size:12px;font-weight:700;color:var(--watxt);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.slots-h-ap{margin-left:auto;font-size:9px;color:#3730A3;background:#E0E7FF;padding:2px 7px;border-radius:4px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:4px}
+.slots-h-ap::before{content:'⚡';font-size:10px}
+.slots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.slot{padding:9px 6px;background:#fff;border:1px solid #D1D7DB;border-radius:7px;font-size:11px;font-weight:600;color:#475569;cursor:pointer;text-align:center;transition:all .15s;font-family:var(--m)}
+.slot.on{background:linear-gradient(135deg,var(--wabtn),#059669);border-color:var(--wabtn);color:#fff;font-weight:800}
+.slot.taken{background:#F1F5F9;color:#CBD5E1;cursor:not-allowed;text-decoration:line-through}
+.slot:not(.taken):not(.on):hover{border-color:var(--wabtn);background:#F0FAF4}
+
+/* RESUMEN */
+.summbox{background:#F7F8FA;border:1px solid #E9EDEF;border-radius:10px;padding:13px 14px;margin-bottom:14px}
+.summsec{margin-bottom:9px}
+.summsec:last-child{margin-bottom:0}
+.summlbl{font-size:10px;color:var(--wasub);font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.summval{font-size:13px;color:var(--watxt);font-weight:500;line-height:1.45}
+
+.flownote{background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:10px 12px;margin-top:14px;font-size:11px;color:#9A3412;line-height:1.5;display:flex;gap:8px}
+.flownote.info{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF}
+.flownote.ap{background:linear-gradient(135deg,#F0F4FF,#E0E7FF);border-color:#A5B4FC;color:#312E81}
+.flownote-ico{font-size:14px;flex-shrink:0}
+
+.flowfoot{background:#fff;border-top:1px solid #E9EDEF;padding:10px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom));flex-shrink:0;display:flex;align-items:center;gap:10px}
+.flowfoot-info{flex:1;min-width:0}
+.flowfoot-tot-l{font-size:10px;color:var(--wasub);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.flowfoot-tot-c{font-size:10px;color:var(--wasub);margin-top:1px}
+.flowsend{background:var(--wabtn);color:#fff;border:none;border-radius:24px;padding:13px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;flex-shrink:0;min-width:110px;transition:all .15s}
+.flowsend:active:not(:disabled){background:#008F70;transform:scale(.97)}
+.flowsend:disabled{background:#D1D7DB;color:#fff;cursor:default}
+
+.ibar{background:#F0EAE0;padding:5px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));flex-shrink:0;border-top:1px solid rgba(0,0,0,.06)}
+.irow{display:flex;align-items:center;gap:7px;max-width:600px;margin:0 auto}
+.ihnt{text-align:center;font-size:9px;color:#aaa;margin-top:3px}
+.inxt{flex:1;background:var(--wa);color:#fff;border:none;border-radius:22px;padding:12px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--f);box-shadow:0 3px 10px rgba(37,211,102,.35);transition:transform .15s}
+.inxt:active{transform:scale(.97)}
+.inxt:disabled{background:#ccc;box-shadow:none;cursor:default}
+.irst{background:rgba(7,94,84,.08);border:1.5px solid rgba(7,94,84,.2);color:var(--g2);border-radius:22px;padding:12px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--f);white-space:nowrap;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div class="il">📅</div>
+  <div class="ibr">WDB / 593IA · Jelou</div>
+  <div class="itr">Agendamiento</div>
+  <div class="isu">Integración WhatsApp ↔ Agenda Pro<br>Cliente agenda desde WhatsApp · Cita aparece en tiempo real en sistema interno Interlab</div>
+  <div class="altpicker">
+    <div class="altcard" onclick="startAlt(1)">
+      <div class="altlbl">ALTERNATIVA 1</div>
+      <div class="alttit">Sin Agenda Pro · Tradicional</div>
+      <div class="altdesc">Bot recopila solicitud · Asesor consulta agenda manualmente · Cliente espera confirmación</div>
+    </div>
+    <div class="altcard" onclick="startAlt(2)">
+      <div class="altlbl">ALTERNATIVA 2</div>
+      <div class="alttit">Con Agenda Pro · Sincronización 2-way</div>
+      <div class="altdesc">Bot consulta disponibilidad real en vivo · Agenda al instante · Cita aparece en panel interno automáticamente</div>
+    </div>
+  </div>
+  <div class="icr">
+    <div class="icr-n">Juan Carlos Páez · WDB / 593IA</div>
+    <div class="icr-r">Agendamiento · Integración Agenda Pro</div>
+    <div class="icr-t">JELOU Platform Partner · 593IA</div>
+  </div>
+</div>
+
+<div id="main">
+  <div class="topbar">
+    <div class="tb1">
+      <button class="tbback" onclick="goIntro()">←</button>
+      <div class="av">IN</div>
+      <div style="flex:1"><div class="tbn">InterNOVA ✓</div><div class="tbs" id="bst">Agendamiento · Powered by Jelou</div></div>
+      <div class="tbbg" id="altbadge">ALT 1</div>
+    </div>
+    <div class="ctx"><div class="ctxd"></div><div class="ctxl">CONTEXTO JELOU</div><div class="ctxv" id="ctx">Sesión nueva</div></div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="ibar">
+    <div class="irow">
+      <button class="irst" onclick="restart()">↺ Reiniciar</button>
+      <button class="inxt" id="nxtbtn" onclick="nextStep()">▶ Siguiente paso</button>
+    </div>
+    <div class="ihnt" id="hint">Presiona Siguiente paso para avanzar</div>
+  </div>
+</div>
+
+<div class="flowmodal" id="flowmodal">
+  <div class="flowsheet">
+    <div class="flowhead">
+      <button class="flowclose" onclick="closeFlow()">✕</button>
+      <div class="flowtitlewrap">
+        <div class="flowtitle" id="flowtitle">Agendamiento</div>
+        <div class="flowsub">🔒 <span>Gestionado por Interlab · Agenda Pro</span></div>
+      </div>
+    </div>
+    <div class="flowprog" id="flowprog"></div>
+    <div class="flowbody" id="flowbody"></div>
+    <div class="flowfoot">
+      <div class="flowfoot-info" id="flowfootinfo"></div>
+      <button class="flowsend" id="flowsend" onclick="flowNext()">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+function fixH(){
+  var m=document.getElementById('main');
+  if(m&&m.classList.contains('show'))m.style.height=window.innerHeight+'px';
+}
+window.addEventListener('resize',fixH);
+window.addEventListener('orientationchange',function(){setTimeout(fixH,300);});
+
+var currentAlt=1, stepIdx=0;
+
+function ts(){var n=new Date();return n.getHours()+':'+('0'+n.getMinutes()).slice(-2);}
+function scrollDn(){
+  var c=document.getElementById('chat');
+  if(!c)return;
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){c.scrollTop=c.scrollHeight+9999;});
+  });
+}
+function setCtx(t){document.getElementById('ctx').textContent=t;}
+function setHint(t){document.getElementById('hint').textContent=t;}
+function done(){
+  document.getElementById('nxtbtn').textContent='✅ Completado';
+  document.getElementById('nxtbtn').disabled=true;
+  setHint('Flujo completado. Presiona Reiniciar o vuelve para ver la otra alternativa.');
+}
+
+function addBot(html,tag,lvl){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='b bot';
+  var em={api:'⚡',nlu:'🧠',flw:'📋',ap:'📅'}[lvl]||'🧠';
+  d.innerHTML=html+'<br><span class="lvl '+lvl+'">'+em+' '+tag+'</span><div class="bt">'+ts()+'</div>';
+  c.appendChild(d);scrollDn();
+}
+function addBotCTA(txt,btnText,btnAction,kind){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='b bot';
+  var lvl=kind==='ap'?'ap':'flw';
+  var em=kind==='ap'?'📅 WhatsApp Flow · Agenda Pro · Jelou':'📋 WhatsApp Flow · Jelou';
+  d.innerHTML=txt+'<br><span class="lvl '+lvl+'">'+em+'</span><div class="bt">'+ts()+'</div>';
+  c.appendChild(d);
+  var btn=document.createElement('button');
+  btn.className='cta-action-btn'+(kind==='ap'?' ap':'');
+  btn.innerHTML=(kind==='ap'?'📅 ':'📋 ')+btnText;
+  btn.setAttribute('type','button');
+  btn.addEventListener('click',function(){eval(btnAction);});
+  c.appendChild(btn);
+  scrollDn();
+}
+function addUsr(t){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='b usr';
+  d.innerHTML=t.replace(/\n/g,'<br>')+'<div class="bt">'+ts()+' ✓✓</div>';
+  c.appendChild(d);scrollDn();
+}
+function addSys(t){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='sm';d.innerHTML=t;c.appendChild(d);scrollDn();
+}
+function addDp(t){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='dp';d.textContent=t;c.appendChild(d);scrollDn();
+}
+function addFlowSubmittedMsg(data){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='flowmsg';
+  var rows=data.fields.map(function(f){
+    return '<div class="flowmsg-row"><span class="flowmsg-row-k">'+f[0]+'</span><span class="flowmsg-row-v">'+f[1]+'</span></div>';
+  }).join('');
+  d.innerHTML='<div class="flowmsg-h"><div class="flowmsg-h-ico">📋</div>'
+    +'<div style="flex:1"><div class="flowmsg-h-tit">'+data.title+'</div><div class="flowmsg-h-sub">Formulario enviado</div></div></div>'
+    +'<div class="flowmsg-b">'+rows+'</div>'
+    +'<div class="flowmsg-bt">'+ts()+' ✓✓</div>';
+  c.appendChild(d);scrollDn();
+}
+
+// Card de confirmación de cita
+function addCitaConfirmacion(esAutomatica){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='citaconf';
+  var cod='CITA-2026-'+Math.floor(1000+Math.random()*9000);
+  d.innerHTML=
+    '<div class="citaconf-h">'
+    +'<div class="citaconf-h-ico">'+(esAutomatica?'⚡':'✅')+'</div>'
+    +'<div><div class="citaconf-h-t">'+(esAutomatica?'CITA AGENDADA AL INSTANTE':'SOLICITUD RECIBIDA')+'</div><div class="citaconf-h-s">'+(esAutomatica?'Sincronizado con Agenda Pro · Slot bloqueado':'Asesor confirmará disponibilidad en 1-2 horas')+'</div></div>'
+    +'</div>'
+    +'<div class="citaconf-b">'
+    +'<div class="citaconf-r"><span class="citaconf-k">Paciente</span><span class="citaconf-v">Carlos Méndez Ruiz</span></div>'
+    +'<div class="citaconf-r"><span class="citaconf-k">Servicio</span><span class="citaconf-v">'+flowState.servicio+'</span></div>'
+    +'<div class="citaconf-r"><span class="citaconf-k">Sede</span><span class="citaconf-v">'+flowState.ciudad+' · '+flowState.sede+'</span></div>'
+    +'<div class="citaconf-r"><span class="citaconf-k">Fecha</span><span class="citaconf-v">'+flowState.fechaTexto+'</span></div>'
+    +'<div class="citaconf-r"><span class="citaconf-k">Hora</span><span class="citaconf-v">'+flowState.hora+'</span></div>'
+    +(esAutomatica?'<div class="citaconf-r"><span class="citaconf-k">Prestador asignado</span><span class="citaconf-v">Lcdo. A. Sarche</span></div>':'')
+    +'<div class="citaconf-code">📄 CÓDIGO: '+cod+'</div>'
+    +(esAutomatica?
+      '<div class="citaconf-rem">'
+      +'<div class="citaconf-rem-t">🔔 Recordatorios automáticos programados</div>'
+      +'• 24 horas antes — recordatorio por WhatsApp<br>'
+      +'• 2 horas antes — confirmación de asistencia<br>'
+      +'• Opción de reagendar o cancelar disponible 24/7'
+      +'</div>'
+    :'<div class="citaconf-rem"><div class="citaconf-rem-t">⏳ Próximo paso</div>Un asesor revisará disponibilidad real y le confirmará la cita en las próximas 1-2 horas hábiles.</div>')
+    +'</div>';
+  c.appendChild(d);scrollDn();
+}
+
+// Panel del asesor (ALT 1)
+function addAsesorPanel(data){
+  var c=document.getElementById('chat');
+  var p=document.createElement('div');p.className='apanel';
+  var html='<div class="aphdr"><div class="aphdr-ico">A</div>'
+    +'<div><div class="aphdr-t">CONTEXTO TRANSFERIDO AL ASESOR</div><div class="aphdr-s">Jelou · Solicitud de agenda pendiente</div></div>'
+    +'</div><div class="apbody">';
+  data.sections.forEach(function(s){
+    html+='<div class="aps">'+s.title+'</div>';
+    s.fields.forEach(function(f){
+      html+='<div class="apr"><span class="apk">'+f[0]+'</span><span class="apv">'+f[1]+'</span></div>';
+    });
+  });
+  html+='<div class="apnote">El asesor debe <strong>consultar manualmente</strong> la agenda interna, ofrecer un horario disponible al cliente vía chat, y registrar la cita en el sistema. Tiempo estimado: <strong>1-2 horas hábiles</strong>.</div></div>';
+  p.innerHTML=html;
+  c.appendChild(p);scrollDn();
+}
+
+// Panel Agenda Pro (vista interna sincronizada) — ALT 2
+function addAgendaProPanel(){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='appanel';
+  d.innerHTML=
+    '<div class="app-hdr">'
+    +'<div class="app-hdr-ico">AP</div>'
+    +'<div><div class="app-hdr-t">AGENDA PRO · VISTA INTERNA INTERLAB</div><div class="app-hdr-s">Sincronización en tiempo real desde WhatsApp</div></div>'
+    +'<div class="app-hdr-lv">EN VIVO</div>'
+    +'</div>'
+    +'<div class="app-tabs"><div class="app-tab on">Día</div><div class="app-tab">Semana</div><div class="app-tab">Mes</div><div class="app-tab">Prestadores</div></div>'
+    +'<div class="app-body">'
+    +'<div class="app-date">Sábado · 23 de mayo de 2026</div>'
+    +'<div class="app-prest">Lcdo. Alejandro Sarche · Guayaquil · Matriz Kennedy</div>'
+    +'<div class="app-slot"><div class="app-slot-time">07:00</div><div class="app-slot-card taken"><div class="app-slot-pat">María Andrade</div><div class="app-slot-srv">Toma de muestra · Perfil general</div></div></div>'
+    +'<div class="app-slot"><div class="app-slot-time">07:30</div><div class="app-slot-card taken"><div class="app-slot-pat">Roberto Pinto</div><div class="app-slot-srv">Toma de muestra · Glucosa</div></div></div>'
+    +'<div class="app-slot"><div class="app-slot-time">08:00</div><div class="app-slot-card empty">— Disponible —</div></div>'
+    +'<div class="app-slot"><div class="app-slot-time">09:00</div><div class="app-slot-card new"><div class="app-slot-pat">Carlos Méndez Ruiz</div><div class="app-slot-srv">'+flowState.servicio+'</div><div class="app-slot-tag">VIA WHATSAPP</div></div></div>'
+    +'<div class="app-slot"><div class="app-slot-time">09:30</div><div class="app-slot-card empty">— Disponible —</div></div>'
+    +'<div class="app-slot"><div class="app-slot-time">10:00</div><div class="app-slot-card taken"><div class="app-slot-pat">Lucía Vera</div><div class="app-slot-srv">Toma de muestra · Hormonas</div></div></div>'
+    +'<div class="app-slot"><div class="app-slot-time">10:30</div><div class="app-slot-card empty">— Disponible —</div></div>'
+    +'</div>'
+    +'<div class="app-foot"><strong>Sync exitoso:</strong> cita visible para todo el equipo. Sin doble gestión.</div>';
+  c.appendChild(d);scrollDn();
+}
+
+// ── ESTADO ────────────────────────────────────────────
+var flowState={
+  alt:1, screen:0, totalScreens:0,
+  servicio:'Toma de muestra en sucursal',
+  ciudad:'Guayaquil',
+  sede:'Matriz Kennedy',
+  fechaTexto:'',
+  fechaSeleccionada:null,
+  hora:'',
+  paciente:'Carlos Méndez Ruiz',
+  cedula:'0923456789',
+  telefono:'+593 99 234 5678',
+  selectedSlot:null,
+};
+
+var PDP='Buenos días 👋 Bienvenido a Interlab. Estoy aquí para ayudarle con información sobre nuestros servicios.'
+  +'<br><br>🔐 <strong>Protección de sus datos personales</strong><br>'
+  +'Para continuar, necesito su consentimiento expreso para el tratamiento de sus datos personales conforme a nuestra política:<br>'
+  +'👉 <span style="color:var(--g2);text-decoration:underline">interlab.com.ec/proteccióndatos.html</span>'
+  +'<br><br>¿Acepta nuestra política de tratamiento de datos personales?';
+
+// ═══════════════════════════════════════════════════
+// ALT 1 — SIN AGENDA PRO (tradicional)
+// ═══════════════════════════════════════════════════
+var ALT1=[
+  {fn:function(){
+    addDp('Hoy · Demo Agendamiento · WDB/593IA para INTERLAB S.A.');
+    addSys('ALTERNATIVA 1 — Sin Agenda Pro · Bot recopila datos · Asesor consulta agenda manualmente');
+  }},
+  {fn:function(){addBot(PDP,'PDP · Aprobación EXPLÍCITA · Regla kickoff · Jelou','nlu');}},
+  {fn:function(){addUsr('Acepto');}},
+  {fn:function(){addBot('Gracias, Carlos. Su consentimiento ha sido registrado.<br><br>¿En qué puedo ayudarle hoy?','PDP confirmado · Sesión iniciada · Jelou','nlu');}},
+  {fn:function(){addUsr('quiero agendar una cita');}},
+  {fn:function(){
+    addBot('Con gusto le ayudo a agendar su cita. Por favor complete el siguiente formulario con sus preferencias.','NLU → AGENDAMIENTO · solicitando datos · Jelou','nlu');
+    addBotCTA(
+      'Complete sus datos y un asesor confirmará disponibilidad.',
+      'Solicitar cita',
+      'openFlow(1)'
+    );
+    setCtx('F-AGENDA·ALT1·esperando Flow');
+  }},
+  {fn:function(){
+    addFlowSubmittedMsg({
+      title:'Solicitud de cita',
+      fields:[
+        ['Servicio',flowState.servicio],
+        ['Ciudad',flowState.ciudad],
+        ['Sede',flowState.sede],
+        ['Fecha sugerida',flowState.fechaTexto],
+        ['Hora preferida',flowState.hora||'A coordinar'],
+        ['Paciente',flowState.paciente],
+        ['Cédula',flowState.cedula],
+        ['Teléfono',flowState.telefono],
+      ],
+    });
+  }},
+  {fn:function(){
+    addBot('Recibimos su solicitud, Carlos.<br><br>Un asesor revisará la disponibilidad real en nuestra agenda interna y le confirmará en las próximas <strong>1-2 horas hábiles</strong>.','Solicitud recibida · escalando asesor · Jelou','api');
+    addCitaConfirmacion(false);
+  }},
+  {fn:function(){
+    addAsesorPanel({
+      sections:[
+        {title:'Solicitud del cliente',fields:[
+          ['Servicio',flowState.servicio],
+          ['Sede',flowState.ciudad+' · '+flowState.sede],
+          ['Fecha sugerida',flowState.fechaTexto],
+          ['Hora preferida',flowState.hora||'A coordinar'],
+        ]},
+        {title:'Datos del paciente',fields:[
+          ['Paciente',flowState.paciente],
+          ['Cédula',flowState.cedula],
+          ['Teléfono',flowState.telefono],
+        ]},
+        {title:'Acción pendiente del asesor',fields:[
+          ['1','Consultar agenda interna manualmente'],
+          ['2','Verificar disponibilidad del prestador en sede'],
+          ['3','Ofrecer horario alternativo si fecha no disponible'],
+          ['4','Registrar cita en sistema interno'],
+          ['5','Confirmar al cliente vía chat'],
+        ]},
+      ]
+    });
+    done();
+  }},
+];
+
+// ═══════════════════════════════════════════════════
+// ALT 2 — CON AGENDA PRO (sincronización 2-way)
+// ═══════════════════════════════════════════════════
+var ALT2=[
+  {fn:function(){
+    addDp('Hoy · Demo Agendamiento · WDB/593IA para INTERLAB S.A.');
+    addSys('ALTERNATIVA 2 — Integración Agenda Pro · Disponibilidad real en vivo · Cita instantánea + sync 2-way');
+  }},
+  {fn:function(){addBot(PDP,'PDP · Aprobación EXPLÍCITA · Regla kickoff · Jelou','nlu');}},
+  {fn:function(){addUsr('Acepto');}},
+  {fn:function(){addBot('Gracias, Carlos. Su consentimiento ha sido registrado.<br><br>¿En qué puedo ayudarle hoy?','PDP confirmado · Sesión iniciada · Jelou','nlu');}},
+  {fn:function(){addUsr('quiero agendar una cita');}},
+  {fn:function(){
+    addBot('Con gusto le ayudo a agendar al instante.<br><br>Le envío nuestro agendador integrado — consulta la disponibilidad <strong>real en vivo</strong> de nuestras sedes y agenda la cita automáticamente.','NLU → AGENDAMIENTO · Agenda Pro integrado · Jelou','ap');
+    addBotCTA(
+      'Vea disponibilidad real y agende su cita al instante.',
+      'Agendar al instante',
+      'openFlow(2)',
+      'ap'
+    );
+    setCtx('F-AGENDA·ALT2·Agenda Pro en vivo');
+  }},
+  {fn:function(){
+    addFlowSubmittedMsg({
+      title:'Cita confirmada · Agenda Pro',
+      fields:[
+        ['Servicio',flowState.servicio],
+        ['Sede',flowState.ciudad+' · '+flowState.sede],
+        ['Fecha',flowState.fechaTexto],
+        ['Hora',flowState.hora],
+        ['Paciente',flowState.paciente],
+        ['Cédula',flowState.cedula],
+      ],
+    });
+  }},
+  {fn:function(){
+    addBot('⚡ Sincronizando con Agenda Pro...<br><em style="color:#888;font-size:11px">Bloqueando slot · Asignando prestador · Programando recordatorios</em>','API Agenda Pro · sync en tiempo real · Jelou','ap');
+  }},
+  {fn:function(){
+    addBot('✅ ¡Cita agendada al instante, Carlos!<br><br>El slot quedó bloqueado en nuestra agenda interna y le asignamos automáticamente al <strong>Lcdo. Alejandro Sarche</strong>.','API Agenda Pro · cita registrada · prestador asignado · Jelou','ap');
+    addCitaConfirmacion(true);
+  }},
+  {fn:function(){
+    addBot('👇 Esta es la <strong>vista interna del equipo Interlab</strong> en Agenda Pro — su cita aparece automáticamente sin doble gestión:','Vista interna Agenda Pro · sync 2-way · Jelou','ap');
+    addAgendaProPanel();
+  }},
+  {fn:function(){
+    addBot('📧 Le enviamos también:<br>• Confirmación por correo<br>• Evento al calendario (.ics)<br>• Link para reagendar/cancelar 24/7<br><br>¿Hay algo más en lo que pueda ayudarle?','Acciones post-agenda · self-service · Jelou','nlu');
+  }},
+  {fn:function(){addUsr('no, gracias');}},
+  {fn:function(){
+    addBot('Con mucho gusto, Carlos. Le esperamos el <strong>'+flowState.fechaTexto+' a las '+flowState.hora+'</strong> en la sede '+flowState.sede+'.<br><br>📍 Si necesita reagendar o cancelar, escríbame aquí mismo o use el link que le enviamos por correo.<br><br>¡Que tenga un excelente día! 👋','Cierre post-agenda personalizado · Jelou','nlu');
+    done();
+  }},
+];
+
+// ═══════════════════════════════════════════════════
+// FLOWS
+// ═══════════════════════════════════════════════════
+var FLOW_SCREENS={
+  1: ['servicio','sede','fecha','datos','resumen'],
+  2: ['servicio','sede','fecha','datos','resumen']
+};
+
+function openFlow(alt){
+  flowState.alt=alt;
+  flowState.screen=0;
+  flowState.totalScreens=FLOW_SCREENS[alt].length;
+  document.getElementById('flowmodal').className='flowmodal show';
+  document.body.classList.add('flow-open');
+  renderFlowScreen();
+}
+function closeFlow(){
+  document.getElementById('flowmodal').className='flowmodal';
+  document.body.classList.remove('flow-open');
+  fixH();
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      var c=document.getElementById('chat');
+      if(c)c.scrollTop=c.scrollHeight+9999;
+    });
+  });
+}
+function submitFlow(){closeFlow();setTimeout(function(){nextStep();},350);}
+function flowNext(){
+  if(flowState.screen<flowState.totalScreens-1){flowState.screen++;renderFlowScreen();}
+  else{submitFlow();}
+}
+
+function renderFlowScreen(){
+  var screens=FLOW_SCREENS[flowState.alt];
+  var screen=screens[flowState.screen];
+  var prog=document.getElementById('flowprog');
+  prog.innerHTML='';
+  for(var i=0;i<flowState.totalScreens;i++){
+    var b=document.createElement('div');
+    b.className='flowprog-bar'+(i<flowState.screen?' done':i===flowState.screen?' on':'');
+    prog.appendChild(b);
+  }
+  var titleBase=flowState.alt===2?'Agendamiento · Agenda Pro':'Solicitud de cita';
+  document.getElementById('flowtitle').textContent=titleBase+' · '+(flowState.screen+1)+' de '+flowState.totalScreens;
+  if(screen==='servicio')renderServicio();
+  else if(screen==='sede')renderSede();
+  else if(screen==='fecha')renderFecha();
+  else if(screen==='datos')renderDatos();
+  else if(screen==='resumen')renderResumen();
+}
+
+function renderServicio(){
+  var servicios=[
+    {n:'Toma de muestra en sucursal',d:'Acuda a una sede Interlab',i:'🏥'},
+    {n:'Toma de muestra a domicilio',d:'Recargo $7.21 · Sujeto a cobertura',i:'🏠'},
+    {n:'Test dinámicos',d:'Exámenes con preparación especial',i:'🧪'},
+    {n:'Retiro de resultados',d:'Resultados especiales en sede',i:'📋'},
+  ];
+  var html='<div class="flowscreentit">Tipo de servicio</div>'
+    +'<div class="flowscreendesc">Seleccione el servicio que desea agendar.</div>'
+    +'<div class="flowradios">';
+  servicios.forEach(function(s){
+    var on=flowState.servicio===s.n;
+    html+='<div class="flowradio '+(on?'on':'')+'" onclick="setServ(\''+s.n.replace(/'/g,"\\'")+'\')">'
+      +'<div class="flowradio-dot"></div>'
+      +'<div class="flowradio-info"><div class="flowradio-tit">'+s.n+'</div><div class="flowradio-sub">'+s.d+'</div></div>'
+      +'<div class="flowradio-icon">'+s.i+'</div>'
+      +'</div>';
+  });
+  html+='</div>';
+  document.getElementById('flowbody').innerHTML=html;
+  document.getElementById('flowfootinfo').innerHTML='<div class="flowfoot-tot-c">Paso 1 de '+flowState.totalScreens+'</div><div class="flowfoot-tot-l" style="margin-top:2px">Servicio</div>';
+  document.getElementById('flowsend').textContent='Continuar';
+  document.getElementById('flowsend').disabled=!flowState.servicio;
+}
+function setServ(s){flowState.servicio=s;renderServicio();}
+
+function renderSede(){
+  var sedes={
+    'Guayaquil':[{n:'Matriz Kennedy',i:'🏙️'},{n:'Urdesa',i:'🌳'},{n:'Alborada',i:'🏘️'},{n:'Samborondón',i:'🌉'}],
+    'Quito':[{n:'Mariscal',i:'🏛️'},{n:'La Carolina',i:'🌳'},{n:'Cumbayá',i:'⛰️'}],
+    'Cuenca':[{n:'Centro Cuenca',i:'⛪'},{n:'Ordóñez Lasso',i:'🏞️'}],
+    'Portoviejo':[{n:'Centro Portoviejo',i:'🌇'}],
+    'Manta':[{n:'Centro Manta',i:'🏖️'}],
+    'Machala':[{n:'Centro Machala',i:'🌴'}],
+    'Milagro':[{n:'Centro Milagro',i:'🌆'}],
+    'Quevedo':[{n:'Centro Quevedo',i:'🌳'}],
+  };
+  var ciudades=['Guayaquil','Quito','Cuenca','Portoviejo','Manta','Machala','Milagro','Quevedo'];
+  var ciudadHTML=ciudades.map(function(c){
+    var on=flowState.ciudad===c;
+    return '<div class="citycard '+(on?'on':'')+'" onclick="setCiudad(\''+c+'\')">'
+      +'<div class="citycard-icon">📍</div><div class="citycard-name">'+c+'</div></div>';
+  }).join('');
+  var sedesArr=sedes[flowState.ciudad]||[];
+  var sedeHTML=sedesArr.map(function(s){
+    var on=flowState.sede===s.n;
+    return '<div class="flowradio '+(on?'on':'')+'" onclick="setSede(\''+s.n.replace(/'/g,"\\'")+'\')">'
+      +'<div class="flowradio-dot"></div>'
+      +'<div class="flowradio-info"><div class="flowradio-tit">'+s.n+'</div></div>'
+      +'<div class="flowradio-icon">'+s.i+'</div>'
+      +'</div>';
+  }).join('');
+  document.getElementById('flowbody').innerHTML=
+    '<div class="flowscreentit">Ciudad y sede</div>'
+    +'<div class="flowscreendesc">Seleccione dónde desea recibir el servicio.</div>'
+    +'<div class="flowfield"><div class="flowlbl">Ciudad <span class="req">*</span></div>'
+    +'<div class="citygrid">'+ciudadHTML+'</div></div>'
+    +'<div class="flowfield"><div class="flowlbl">Sede en '+flowState.ciudad+' <span class="req">*</span></div>'
+    +'<div class="flowradios">'+sedeHTML+'</div></div>';
+  document.getElementById('flowfootinfo').innerHTML='<div class="flowfoot-tot-c">Paso 2 de '+flowState.totalScreens+'</div><div class="flowfoot-tot-l" style="margin-top:2px">Sede</div>';
+  document.getElementById('flowsend').textContent='Continuar';
+  document.getElementById('flowsend').disabled=!(flowState.ciudad&&flowState.sede);
+}
+function setCiudad(c){
+  flowState.ciudad=c;
+  var sedes={
+    'Guayaquil':'Matriz Kennedy','Quito':'Mariscal','Cuenca':'Centro Cuenca',
+    'Portoviejo':'Centro Portoviejo','Manta':'Centro Manta','Machala':'Centro Machala',
+    'Milagro':'Centro Milagro','Quevedo':'Centro Quevedo'
+  };
+  flowState.sede=sedes[c]||'';
+  renderSede();
+}
+function setSede(s){flowState.sede=s;renderSede();}
+
+// CALENDARIO + SLOTS
+function renderFecha(){
+  // Hoy es 21 may 2026 (jueves), generamos calendario de mayo 2026
+  var mes='Mayo 2026';
+  var diasMes=31;
+  var primerDia=5; // Mayo 1 = viernes (índice 5 si lunes=1, domingo=0)
+  // Simplificado: mayo 2026 inicia en viernes
+  // Día actual: 21
+  var hoy=21;
+  // Disponibilidad simulada: días pares disponibles, llenos algunos específicos
+  var llenos=[18,19,20,22,25];
+  var disponibles=[21,23,24,26,27,28,29,30,31];
+  var html='<div class="flowscreentit">Fecha y hora</div>'
+    +(flowState.alt===2
+      ?'<div class="flowscreendesc">Disponibilidad real consultada en vivo desde <strong>Agenda Pro</strong>.</div>'
+      :'<div class="flowscreendesc">Indique su fecha y hora preferida. El asesor confirmará disponibilidad.</div>')
+    +'<div class="calwrap">'
+    +'<div class="cal-head"><div class="cal-month">'+mes+'</div>'
+    +'<div class="cal-nav"><button class="cal-nav-btn" disabled>‹</button><button class="cal-nav-btn">›</button></div></div>'
+    +'<div class="cal-dow">'
+    +'<div class="cal-dow-d">Lu</div><div class="cal-dow-d">Ma</div><div class="cal-dow-d">Mi</div><div class="cal-dow-d">Ju</div><div class="cal-dow-d">Vi</div><div class="cal-dow-d">Sá</div><div class="cal-dow-d">Do</div>'
+    +'</div>'
+    +'<div class="cal-grid">';
+  // Mayo 2026 inicia en viernes
+  for(var i=0;i<4;i++)html+='<div class="cal-day empty"></div>';
+  for(var d=1;d<=diasMes;d++){
+    var cls='cal-day';
+    if(d<hoy)cls+=' past';
+    else if(llenos.indexOf(d)>=0)cls+=' full';
+    else if(disponibles.indexOf(d)>=0)cls+=' avail';
+    else cls+=' avail';
+    if(flowState.fechaSeleccionada===d)cls+=' on';
+    var click=(d>=hoy&&llenos.indexOf(d)<0)?'onclick="setFecha('+d+')"':'';
+    html+='<div class="'+cls+'" '+click+'>'+d+'</div>';
+  }
+  html+='</div>'
+    +'<div class="cal-legend">'
+    +'<div class="cal-legend-i"><div class="cal-legend-dot av"></div>Disponible</div>'
+    +'<div class="cal-legend-i"><div class="cal-legend-dot fu"></div>Lleno</div>'
+    +'</div></div>';
+
+  if(flowState.fechaSeleccionada){
+    var slots=[
+      {t:'07:00',taken:true},{t:'07:30',taken:true},{t:'08:00',taken:false},
+      {t:'08:30',taken:false},{t:'09:00',taken:false},{t:'09:30',taken:false},
+      {t:'10:00',taken:true},{t:'10:30',taken:false},{t:'11:00',taken:false},
+    ];
+    var slotsHTML=slots.map(function(s){
+      var on=flowState.hora===s.t;
+      return '<div class="slot '+(s.taken?'taken':'')+(on?' on':'')+'" '
+        +(s.taken?'':'onclick="setHora(\''+s.t+'\')"')
+        +'>'+s.t+'</div>';
+    }).join('');
+    html+='<div class="slotswrap">'
+      +'<div class="slots-h">⏰ Horarios disponibles'
+      +(flowState.alt===2?'<div class="slots-h-ap">Live · Agenda Pro</div>':'')
+      +'</div>'
+      +'<div class="slots-grid">'+slotsHTML+'</div>'
+      +'</div>';
+  }
+  if(flowState.alt===2){
+    html+='<div class="flownote ap"><div class="flownote-ico">📅</div><div>Disponibilidad <strong>en tiempo real</strong> conectada a Agenda Pro · Slot se bloquea al confirmar para evitar dobles reservas.</div></div>';
+  }
+  document.getElementById('flowbody').innerHTML=html;
+  document.getElementById('flowfootinfo').innerHTML='<div class="flowfoot-tot-c">Paso 3 de '+flowState.totalScreens+'</div><div class="flowfoot-tot-l" style="margin-top:2px">Fecha y hora</div>';
+  document.getElementById('flowsend').textContent='Continuar';
+  document.getElementById('flowsend').disabled=!(flowState.fechaSeleccionada&&flowState.hora);
+}
+function setFecha(d){
+  flowState.fechaSeleccionada=d;
+  var dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  // Mayo 2026: 1=viernes, 2=sábado, 3=domingo, ...
+  var diaSemana=(d+4)%7;
+  flowState.fechaTexto=dias[diaSemana].charAt(0).toUpperCase()+dias[diaSemana].slice(1)+', '+d+' de mayo de 2026';
+  flowState.hora='';
+  renderFecha();
+}
+function setHora(h){flowState.hora=h;renderFecha();}
+
+function renderDatos(){
+  document.getElementById('flowbody').innerHTML=
+    '<div class="flowscreentit">Datos del paciente</div>'
+    +'<div class="flowscreendesc">Información del paciente que recibirá el servicio.</div>'
+    +'<div class="flowfield"><div class="flowlbl">Nombres completos <span class="req">*</span></div>'
+    +'<input class="flowinp" value="'+flowState.paciente+'" oninput="flowState.paciente=this.value" placeholder="Nombres y apellidos"/></div>'
+    +'<div class="flowfield"><div class="flowlbl">Cédula <span class="req">*</span></div>'
+    +'<input class="flowinp" value="'+flowState.cedula+'" oninput="flowState.cedula=this.value" placeholder="Documento de identidad"/></div>'
+    +'<div class="flowfield"><div class="flowlbl">Teléfono de contacto <span class="req">*</span></div>'
+    +'<input class="flowinp" value="'+flowState.telefono+'" oninput="flowState.telefono=this.value" placeholder="+593 99 999 9999" type="tel"/></div>';
+  document.getElementById('flowfootinfo').innerHTML='<div class="flowfoot-tot-c">Paso 4 de '+flowState.totalScreens+'</div><div class="flowfoot-tot-l" style="margin-top:2px">Paciente</div>';
+  document.getElementById('flowsend').textContent='Continuar';
+  document.getElementById('flowsend').disabled=!(flowState.paciente&&flowState.cedula&&flowState.telefono);
+}
+
+function renderResumen(){
+  var esAlt2=flowState.alt===2;
+  document.getElementById('flowbody').innerHTML=
+    '<div class="flowscreentit">Revise y '+(esAlt2?'confirme':'envíe')+'</div>'
+    +'<div class="flowscreendesc">'+(esAlt2?'Al confirmar, el slot se bloqueará automáticamente en Agenda Pro.':'El asesor revisará disponibilidad y confirmará por chat.')+'</div>'
+    +'<div class="summbox">'
+    +'<div class="summsec"><div class="summlbl">Servicio</div><div class="summval">'+flowState.servicio+'</div></div>'
+    +'<div class="summsec"><div class="summlbl">Sede</div><div class="summval">'+flowState.ciudad+' · '+flowState.sede+'</div></div>'
+    +'<div class="summsec"><div class="summlbl">Fecha y hora</div><div class="summval">'+flowState.fechaTexto+' · '+flowState.hora+'</div></div>'
+    +'</div>'
+    +'<div class="summbox">'
+    +'<div class="summsec"><div class="summlbl">Paciente</div><div class="summval">'+flowState.paciente+'</div></div>'
+    +'<div class="summsec"><div class="summlbl">Cédula</div><div class="summval">'+flowState.cedula+'</div></div>'
+    +'<div class="summsec"><div class="summlbl">Teléfono</div><div class="summval">'+flowState.telefono+'</div></div>'
+    +'</div>'
+    +(esAlt2?'<div class="flownote ap"><div class="flownote-ico">⚡</div><div>Al confirmar, <strong>Agenda Pro bloqueará automáticamente este slot</strong> y aparecerá en el calendario del prestador en tiempo real. Recordatorios automáticos programados.</div></div>'
+      :'<div class="flownote info"><div class="flownote-ico">⏳</div><div>Un asesor confirmará la disponibilidad real y le contactará en 1-2 horas hábiles.</div></div>');
+  document.getElementById('flowfootinfo').innerHTML='<div class="flowfoot-tot-c">Paso final</div><div class="flowfoot-tot-l" style="margin-top:2px">Confirmar</div>';
+  document.getElementById('flowsend').textContent=esAlt2?'Confirmar cita':'Enviar al asesor';
+  document.getElementById('flowsend').disabled=false;
+}
+
+// ── RUNNER ────────────────────────────────────────────
+function startAlt(n){
+  currentAlt=n;stepIdx=0;
+  // Reset flowState para que cada alt empiece limpio
+  flowState.servicio='Toma de muestra en sucursal';
+  flowState.ciudad='Guayaquil';
+  flowState.sede='Matriz Kennedy';
+  flowState.fechaTexto='';
+  flowState.fechaSeleccionada=null;
+  flowState.hora='';
+  document.getElementById('intro').className='hide';
+  setTimeout(function(){document.getElementById('intro').style.display='none';},500);
+  document.getElementById('main').className='show';
+  document.getElementById('altbadge').textContent='ALT '+n;
+  document.getElementById('bst').textContent='Agendamiento · Alternativa '+n+' · Powered by Jelou';
+  fixH();
+  document.getElementById('chat').innerHTML='';
+  document.getElementById('nxtbtn').disabled=false;
+  document.getElementById('nxtbtn').textContent='▶ Siguiente paso';
+  setCtx(n===1?'AGENDA·ALT1·Tradicional':'AGENDA·ALT2·Agenda Pro Live');
+  setHint('▶ Presiona Siguiente paso para avanzar');
+}
+function nextStep(){
+  var arr=currentAlt===1?ALT1:ALT2;
+  if(stepIdx>=arr.length){done();return;}
+  arr[stepIdx].fn();
+  stepIdx++;
+  scrollDn();
+  if(stepIdx>=arr.length){done();}
+}
+function restart(){startAlt(currentAlt);}
+function goIntro(){
+  document.getElementById('main').className='';
+  document.getElementById('intro').style.display='flex';
+  document.getElementById('intro').className='';
+}
+</script>
+</body>
+</html>
